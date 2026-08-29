@@ -1,0 +1,12 @@
+{
+  "onBlocked":   { "sinks": ["feed", "toast"] },
+  "onDenied":    { "sinks": ["feed", "toast"] },
+  "onOverspend": { "sinks": ["feed", "toast"] },
+  "onDone":      { "sinks": ["feed"] },
+
+  "promptTemplates": {
+    "routeBlockToMain": "The Agent Board shows {{agent}} blocked on a {{kind}} operation for \"{{card}}\": {{intention}}\n\nCommand: {{command}}\n\nDecide whether to run it, take another approach, or ask me. Post your decision with board_note.",
+    "claim": "Take \"{{card}}\"{{ref}} from the Agent Board.\n\n{{body}}\n\nBudget: {{budget}} AI credits. Call board_note as you go so the board feed stays current, and board_move to Done when finished.{{notes}}",
+    "escalateToHuman": "A blocked operation on \"{{card}}\" was escalated to the human: {{intention}}"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "bug":     { "glyph": "\ud83d\udc1b", "defaultBudget": 40, "match": ["bug", "defect", "regression"] },
+  "feature": { "glyph": "\u2726",       "defaultBudget": 60, "match": ["feature", "enhancement"] },
+  "chore":   { "glyph": "\u2022",       "defaultBudget": 20, "match": ["chore", "docs", "documentation"] },
+  "task":    { "glyph": "",             "defaultBudget": 40, "match": [] }
+}

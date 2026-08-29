@@ -1,0 +1,303 @@
+/* Agent Board — geometry first.
+   Shapes are driven by custom properties so config/theme.json can swap them
+   at runtime without touching this file. Shape is never the only signal:
+   every token also carries a text label and an aria-label. */
+
+:root {
+  --bg:        #f6f7f9;
+  --panel:     #ffffff;
+  --panel-2:   #fbfcfd;
+  --ink:       #1c2024;
+  --ink-dim:   #5b636b;
+  --ink-faint: #8b939b;
+  --line:      #dfe3e8;
+
+  --main:      #3b6cf0;   /* square  — the main agent */
+  --sub:       #12a594;   /* circle  — a sub-agent */
+  --blocked:   #d4480a;   /* diamond — waiting on permission */
+  --denied:    #b0203c;
+  --interrupt: #8b7100;
+  --done:      #1a8a4a;
+
+  --shape-main: 5px;      /* border-radius: square-ish */
+  --shape-sub:  50%;      /* border-radius: circle */
+
+  --radius: 10px;
+  --gap: 12px;
+  --feed-h: 34vh;
+  --mono: ui-monospace, Cascadia Mono, Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, Segoe UI, Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:        #14171a;
+    --panel:     #1c2024;
+    --panel-2:   #22272c;
+    --ink:       #e6e9ec;
+    --ink-dim:   #a2abb4;
+    --ink-faint: #6d777f;
+    --line:      #2e353c;
+    --main:      #6b95ff;
+    --sub:       #2bd4bd;
+    --blocked:   #ff8a4c;
+    --denied:    #ff6b84;
+    --interrupt: #d8b400;
+    --done:      #4ad07f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171a; --panel: #1c2024; --panel-2: #22272c;
+  --ink: #e6e9ec; --ink-dim: #a2abb4; --ink-faint: #6d777f; --line: #2e353c;
+  --main: #6b95ff; --sub: #2bd4bd; --blocked: #ff8a4c;
+  --denied: #ff6b84; --interrupt: #d8b400; --done: #4ad07f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 var(--sans);
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr var(--feed-h);
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- header */
+
+header {
+  display: flex; align-items: center; gap: var(--gap);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  flex-wrap: wrap;
+}
+header h1 { font-size: 14px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+header .spacer { flex: 1; }
+
+.meter {
+  display: flex; align-items: baseline; gap: 6px;
+  font: 12px/1 var(--mono); color: var(--ink-dim);
+  padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px;
+}
+.meter b { color: var(--ink); font-weight: 600; }
+.meter.warn { border-color: var(--blocked); color: var(--blocked); }
+
+button {
+  font: 500 12px/1 var(--sans); color: var(--ink);
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 7px; padding: 6px 10px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--ink-faint); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.danger { color: var(--denied); border-color: color-mix(in oklab, var(--denied) 45%, var(--line)); }
+button.primary { background: var(--main); border-color: var(--main); color: #fff; }
+
+.banner {
+  width: 100%; padding: 7px 10px; border-radius: 7px; font-size: 12px;
+  background: color-mix(in oklab, var(--blocked) 12%, var(--panel));
+  border: 1px solid color-mix(in oklab, var(--blocked) 40%, var(--line));
+  color: var(--blocked);
+}
+
+/* ----------------------------------------------------------------- lanes */
+
+main { overflow: hidden; padding: var(--gap); }
+.lanes {
+  display: grid; gap: var(--gap); height: 100%;
+  grid-template-columns: repeat(var(--lane-count, 3), minmax(240px, 1fr));
+}
+
+.lane {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.lane > h2 {
+  margin: 0; padding: 9px 12px; font-size: 12px; font-weight: 600;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--ink-dim);
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 7px;
+}
+.lane > h2 .count {
+  font: 11px/1 var(--mono); color: var(--ink-faint);
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 6px;
+}
+.lane .cards { overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.lane .empty { color: var(--ink-faint); font-size: 12px; text-align: center; padding: 18px 8px; }
+
+/* ----------------------------------------------------------------- cards */
+
+.card {
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 9px; padding: 10px 11px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+/* Blocked work sorts to the top of its lane and is impossible to miss. */
+.card[data-status="blocked"] {
+  border-color: var(--blocked);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--blocked) 30%, transparent);
+}
+.card[data-status="denied"]      { border-color: var(--denied); }
+.card[data-status="interrupted"] { border-style: dashed; border-color: var(--interrupt); }
+.card[data-status="failed"]      { border-color: var(--denied); }
+
+.card .top { display: flex; align-items: flex-start; gap: 8px; }
+.card .title { font-weight: 600; font-size: 13px; flex: 1; overflow-wrap: anywhere; }
+.card .ref { font: 11px/1.4 var(--mono); color: var(--ink-faint); white-space: nowrap; }
+.card .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.tag {
+  font: 10px/1 var(--mono); padding: 3px 6px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--ink-dim);
+}
+.tag.ready { color: var(--main); border-color: color-mix(in oklab, var(--main) 45%, var(--line)); }
+
+/* --------------------------------------------------------- agent tokens */
+/* The whole point of the board: square = main agent, circle = sub-agent. */
+
+.tok {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 11px/1 var(--mono); padding: 4px 8px 4px 5px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--panel); color: var(--ink-dim);
+}
+.tok .glyph {
+  width: 11px; height: 11px; flex: none;
+  background: currentColor; display: inline-block;
+}
+.tok--main { color: var(--main); }
+.tok--main .glyph { border-radius: var(--shape-main); }
+.tok--sub  { color: var(--sub); }
+.tok--sub  .glyph { border-radius: var(--shape-sub); }
+
+.tok .name { color: var(--ink); }
+.tok .time { color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+/* A running agent gets a rotating ring; a blocked one becomes a pulsing
+   diamond. Both states also change the text, never colour/shape alone. */
+.tok[data-state="running"] .glyph {
+  background: conic-gradient(currentColor 0 25%, transparent 25% 100%);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  animation: spin 1.6s linear infinite;
+}
+.tok[data-state="blocked"] { color: var(--blocked); border-color: var(--blocked); }
+.tok[data-state="blocked"] .glyph { border-radius: 1px; transform: rotate(45deg); animation: pulse 1.1s ease-in-out infinite; }
+.tok[data-state="denied"]  { color: var(--denied); }
+.tok[data-state="denied"] .glyph { border-radius: 1px; transform: rotate(45deg); }
+.tok[data-state="interrupted"] { color: var(--interrupt); }
+.tok[data-state="interrupted"] .glyph { opacity: .5; }
+.tok[data-state="failed"] { color: var(--denied); }
+.tok[data-state="done"] .glyph { opacity: .65; }
+
+@keyframes spin  { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tok[data-state="running"] .glyph,
+  .tok[data-state="blocked"] .glyph { animation: none; }
+}
+
+/* ------------------------------------------------------------ weight bar */
+
+.weight { display: flex; flex-direction: column; gap: 4px; }
+.weight .bar {
+  height: 5px; border-radius: 3px; overflow: hidden;
+  background: color-mix(in oklab, var(--ink) 10%, transparent);
+}
+.weight .fill { height: 100%; background: var(--done); border-radius: 3px; }
+.weight.over .fill { background: var(--denied); }
+.weight .legend {
+  display: flex; justify-content: space-between; gap: 8px;
+  font: 11px/1.3 var(--mono); color: var(--ink-dim);
+}
+.weight .over-badge { color: var(--denied); font-weight: 600; }
+.weight .est { color: var(--ink-faint); }
+
+.changes { font: 11px/1 var(--mono); color: var(--ink-faint); }
+.changes .add { color: var(--done); }
+.changes .del { color: var(--denied); }
+
+.block-note {
+  font-size: 11px; padding: 6px 8px; border-radius: 6px;
+  background: color-mix(in oklab, var(--blocked) 12%, transparent);
+  color: var(--blocked); border: 1px solid color-mix(in oklab, var(--blocked) 35%, transparent);
+  display: flex; flex-direction: column; gap: 5px;
+}
+.block-note code { font: 10px/1.4 var(--mono); overflow-wrap: anywhere; }
+
+.card .actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.card .actions button { padding: 4px 8px; font-size: 11px; }
+
+/* ------------------------------------------------------------------ feed */
+
+.feed {
+  border-top: 1px solid var(--line); background: var(--panel);
+  display: grid; grid-template-rows: auto 1fr; min-height: 0;
+}
+.feed .head {
+  display: flex; align-items: center; gap: 7px; padding: 7px 12px;
+  border-bottom: 1px solid var(--line); flex-wrap: wrap;
+}
+.feed .head h2 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-dim); }
+.chip {
+  font: 10px/1 var(--mono); padding: 4px 7px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: none; color: var(--ink-dim);
+}
+.chip[aria-pressed="true"] { color: var(--ink); border-color: var(--ink-faint); }
+
+.feed .lines {
+  overflow-y: auto; padding: 6px 12px 10px;
+  font: 12px/1.6 var(--mono);
+}
+.feed .line { display: flex; gap: 8px; padding: 1px 0; }
+.feed .line .t { color: var(--ink-faint); flex: none; }
+.feed .line .g { flex: none; width: 1em; text-align: center; }
+.feed .line .a { flex: none; min-width: 13ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed .line .m { overflow-wrap: anywhere; color: var(--ink-dim); }
+.feed .line[data-kind="msg"]    .m { color: var(--ink); }
+.feed .line[data-kind="block"]     { color: var(--blocked); }
+.feed .line[data-kind="block"]  .m { color: var(--blocked); }
+.feed .line[data-kind="error"]  .m { color: var(--denied); }
+.feed .line[data-kind="done"]   .m { color: var(--done); }
+.feed .line[data-kind="system"] .m { color: var(--ink-faint); }
+.feed .line[data-kind="intent"] .m { font-style: italic; }
+
+/* --------------------------------------------------------------- dialogs */
+
+dialog {
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--panel); color: var(--ink); padding: 0;
+  min-width: min(420px, 92vw); box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
+}
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
+dialog form { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+dialog h3 { margin: 0; font-size: 14px; }
+dialog label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-dim); }
+dialog input, dialog textarea, dialog select {
+  font: 13px var(--sans); padding: 7px 9px; border-radius: 7px;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+}
+dialog textarea { resize: vertical; min-height: 72px; }
+dialog .hint { font-size: 11px; color: var(--ink-faint); }
+dialog .hint.warn { color: var(--blocked); }
+dialog menu { display: flex; gap: 8px; justify-content: flex-end; margin: 0; padding: 0; }
+
+.toasts {
+  position: fixed; right: 14px; bottom: calc(var(--feed-h) + 14px);
+  display: flex; flex-direction: column; gap: 8px; z-index: 50;
+}
+.toast {
+  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--main);
+  border-radius: 8px; padding: 8px 12px; font-size: 12px; max-width: 320px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+.toast.blocked { border-left-color: var(--blocked); }
+.toast.over    { border-left-color: var(--denied); }
+
+@media (max-width: 720px) {
+  .lanes { grid-template-columns: 1fr; overflow-y: auto; }
+  :root { --feed-h: 30vh; }
+}

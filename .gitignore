@@ -1,0 +1,11 @@
+node_modules/
+*.log
+
+# Research cache left by tooling, not part of the extension
+.claude-crawl/
+
+# Local provider issues are per-user working data. The seed file is committed
+# via a force-add below; anything else here stays local.
+config/issues.local.json
+.pack/
+*.zip

@@ -1,0 +1,19 @@
+{
+  "mode": "system",
+
+  "shapes": {
+    "main": "5px",
+    "sub":  "50%"
+  },
+
+  "colors": {
+    "main":      "#3b6cf0",
+    "sub":       "#12a594",
+    "blocked":   "#d4480a",
+    "denied":    "#b0203c",
+    "interrupt": "#8b7100",
+    "done":      "#1a8a4a"
+  },
+
+  "feedHeight": "34vh"
+}

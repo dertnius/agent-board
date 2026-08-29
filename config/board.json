@@ -1,0 +1,35 @@
+{
+  "title": "Agent Board",
+  "provider": {
+    "id": "local",
+    "file": "config/issues.json",
+    "repo": "",
+    "label": "IA-Ready",
+    "state": "open",
+    "limit": 100,
+    "autoSyncSeconds": 0
+  },
+  "lanes": [
+    {
+      "id": "open",
+      "title": "Open"
+    },
+    {
+      "id": "in-progress",
+      "title": "In Progress"
+    },
+    {
+      "id": "done",
+      "title": "Done"
+    }
+  ],
+  "blockedLane": false,
+  "credits": {
+    "defaultBudget": 40,
+    "warnBelow": 30
+  },
+  "feed": {
+    "max": 400,
+    "includeIntents": true
+  }
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "title": "Point the board at your tracker",
+    "body": "Edit config/board.json:\n\n  \"provider\": { \"id\": \"github\", \"repo\": \"owner/repo\", \"label\": \"IA-Ready\" }\n\nUse \"gitlab\" with glab installed, or keep \"local\" to work from this file.",
+    "labels": ["IA-Ready", "chore"],
+    "state": "open"
+  },
+  {
+    "id": 2,
+    "title": "Try a run: give this card a budget and press Run",
+    "body": "The main agent appears as a square, each sub-agent it dispatches as a circle, both with a live timer. Watch the feed below.",
+    "labels": ["IA-Ready", "feature"],
+    "state": "open"
+  }
+]

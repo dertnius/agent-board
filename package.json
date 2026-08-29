@@ -1,0 +1,28 @@
+{
+  "name": "agent-board",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "extension.mjs",
+  "description": "Live Open/In-Progress/Done board for GitHub Copilot: the main agent as a square, sub-agents as circles, an IRC-style feed of their conversation, and per-card AI-credit budgets.",
+  "keywords": [
+    "canvas",
+    "kanban",
+    "agents",
+    "subagents",
+    "observability",
+    "ai-credits"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "smoke": "node test/run-smoke.mjs",
+    "check": "node --check extension.mjs && node --check board-core.mjs && node --check store.mjs && node --check journal.mjs && node --check pricing.mjs && node --check providers/index.mjs && node --check providers/github.mjs && node --check providers/gitlab.mjs && node --check providers/local.mjs && node --check assets/board.js",
+    "replay": "node test/replay.mjs",
+    "fixture": "node test/fixture-server.mjs",
+    "providers": "node test/check-provider.mjs",
+    "install-extension": "node install.mjs"
+  },
+  "dependencies": {
+    "@github/copilot-sdk": "latest"
+  }
+}

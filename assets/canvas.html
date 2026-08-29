@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Board</title>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+
+<header>
+  <h1>Agent Board</h1>
+  <span class="meter" id="lane-summary" title="cards per lane">—</span>
+  <span class="spacer"></span>
+  <span class="meter" id="credit-meter" title="Session-wide AI credits. Aggregates the main agent, every sub-agent, and background work like compaction.">
+    <b id="credit-value">0.00</b> credits
+  </span>
+  <button id="btn-sync"   title="Pull IA-Ready issues from the configured provider">Sync</button>
+  <button id="btn-new"    title="Create an issue and put it in Open">New issue</button>
+  <button id="btn-clear-done" title="Archive finished cards">Clear Done</button>
+  <button id="btn-reset"  class="danger" title="Archive every card and clear the feed">Reset board</button>
+  <div id="banner-slot" style="width:100%"></div>
+</header>
+
+<main>
+  <div class="lanes" id="lanes"></div>
+</main>
+
+<section class="feed" aria-label="Agent conversation">
+  <div class="head">
+    <h2>Feed</h2>
+    <div id="feed-filters" class="row" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <span class="spacer" style="flex:1"></span>
+    <button class="chip" id="btn-follow" aria-pressed="true" title="Scroll to the newest line automatically">follow</button>
+  </div>
+  <div class="lines" id="feed-lines" role="log" aria-live="polite"></div>
+</section>
+
+<div class="toasts" id="toasts"></div>
+
+<!-- Assign / budget ----------------------------------------------------- -->
+<dialog id="dlg-assign">
+  <form method="dialog">
+    <h3 id="assign-title">Assign task</h3>
+    <label>Budget (AI credits)
+      <input type="number" id="assign-budget" min="1" step="1" value="40" required>
+    </label>
+    <p class="hint" id="assign-hint">
+      1 credit = $0.01. Budgets under ~30 usually trip on the first turn.
+    </p>
+    <p class="hint warn">
+      The budget is a display target. Copilot's own limit is a soft cap and the
+      board does not enforce one.
+    </p>
+    <label>Extra instructions (optional)
+      <textarea id="assign-notes" placeholder="Anything the agent should know before starting."></textarea>
+    </label>
+    <menu>
+      <button value="cancel">Cancel</button>
+      <button value="ok" class="primary" id="assign-ok">Run</button>
+    </menu>
+  </form>
+</dialog>
+
+<!-- New issue ----------------------------------------------------------- -->
+<dialog id="dlg-new">
+  <form method="dialog">
+    <h3>New issue</h3>
+    <label>Title <input type="text" id="new-title" required maxlength="240"></label>
+    <label>Body <textarea id="new-body"></textarea></label>
+    <label>Labels (comma separated) <input type="text" id="new-labels" value="IA-Ready"></label>
+    <p class="hint" id="new-target">Creating on: —</p>
+    <p class="hint warn">This creates a real issue in the remote tracker.</p>
+    <menu>
+      <button value="cancel">Cancel</button>
+      <button value="ok" class="primary">Create</button>
+    </menu>
+  </form>
+</dialog>
+
+<!-- Reset --------------------------------------------------------------- -->
+<dialog id="dlg-reset">
+  <form method="dialog">
+    <h3 id="reset-title">Reset board</h3>
+    <p class="hint" id="reset-body"></p>
+    <menu>
+      <button value="cancel">Cancel</button>
+      <button value="ok" class="danger">Reset</button>
+    </menu>
+  </form>
+</dialog>
+
+<script type="module" src="board.js"></script>
+</body>
+</html>
