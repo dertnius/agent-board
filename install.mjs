@@ -22,8 +22,14 @@ const SOURCE = path.dirname(fileURLToPath(import.meta.url));
 const TARGET = path.join(os.homedir(), ".copilot", "extensions", "agent-board");
 
 // Everything the extension needs at runtime, and nothing else — no tests, no
-// node_modules, no research cache.
+// node_modules, no research cache. The installer itself is deliberately not
+// copied into ~/.copilot/extensions: the Copilot CLI loads that folder, and it
+// has no business finding an installer there.
 const PAYLOAD = ["extension.mjs", "board-core.mjs", "store.mjs", "journal.mjs", "pricing.mjs", "package.json", "README.md", "assets", "config", "providers"];
+
+// A shared zip is different: whoever receives it needs the installer, or they
+// are left placing folders by hand.
+const PACK_PAYLOAD = [...PAYLOAD, "install.mjs", "copilot-extension.json", "LICENSE"];
 
 const args = new Set(process.argv.slice(2));
 
@@ -94,7 +100,7 @@ if (args.has("--pack")) {
   const staging = path.join(SOURCE, ".pack", "agent-board");
   rmSync(path.join(SOURCE, ".pack"), { recursive: true, force: true });
   mkdirSync(staging, { recursive: true });
-  for (const entry of PAYLOAD) {
+  for (const entry of PACK_PAYLOAD) {
     const from = path.join(SOURCE, entry);
     if (existsSync(from)) cpSync(from, path.join(staging, entry), { recursive: true });
   }
@@ -107,11 +113,10 @@ if (args.has("--pack")) {
     } else {
       execFileSync("zip", ["-qr", out, "agent-board"], { cwd: path.join(SOURCE, ".pack"), stdio: "inherit" });
     }
-    console.log(`
-Packed ${path.basename(out)}`);
-    console.log("Recipients unzip it into ~/.copilot/extensions/ so the folder lands at");
-    console.log("  ~/.copilot/extensions/agent-board/extension.mjs");
-    console.log("then run:  copilot --experimental");
+    console.log(`\nPacked ${path.basename(out)}`);
+    console.log("\nRecipients: unzip anywhere, then");
+    console.log("    cd agent-board && node install.mjs && copilot --experimental");
+    console.log("\nOr unzip straight into ~/.copilot/extensions/ and skip the installer.");
   } catch (error) {
     console.error(`Could not build the zip: ${error.message}`);
     console.error(`The staged folder is ready at ${staging} — zip it by hand.`);
